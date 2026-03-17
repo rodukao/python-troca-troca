@@ -5,7 +5,8 @@ Vamos ter
 - Registro de produtos
 - Listagem de produtos correpondentes
 
-Estamos fazendo o sistema de cadastro de usuários
+CONCLUIDO - sistema de cadastro de usuários
+TO DO - menu interativo para controlar o sistema arquivo menu.py
 """
 
 from datetime import datetime
@@ -16,7 +17,7 @@ usuarios = []
 
 class Usuarios:
     def __init__(self):
-        pass
+        self.usuario_logado = None
 
     def busca_usuario(self, login):
         """
@@ -40,9 +41,19 @@ class Usuarios:
         """
         usuario = self.busca_usuario(login)
         if bcrypt.checkpw(senha.encode('utf-8'), usuario['senha']):
+            self.usuario_logado = usuario
             return f"Login efetuado com sucesso!: {usuario}"
         else:
             return f"Falha ao executar login. Login ou senha errado."
+
+    def checa_usuario_login(self):
+        return self.usuario_logado
+
+    def desloga_usuario(self):
+        """
+        Salvamos a variável usuario logado como None para indicar que o usuário foi desconectado
+        """
+        self.usuario_logado = None
 
     def insere_usuario(self, login, email, senha):
         """
@@ -61,6 +72,10 @@ class Usuarios:
         return f"Usuário {usuario['login']} inserido com sucesso!"
 
     def lista_usuarios(self):
+        """
+        Retorna a lista de usuários no banco de dados
+        como ainda não temos banco retornamos a lista 'usuarios'
+        """
         return usuarios
 
     def deleta_usuario(self, login: str):
@@ -72,15 +87,7 @@ class Usuarios:
         if usuario:
             index_usuario = usuarios.index(usuario)
             usuarios.pop(index_usuario)
+            self.usuario_logado = None
             return f"Usuário {login} deletado com sucesso!"
         else:
             return "Usuário não encontrado"
-
-
-gestao = Usuarios()
-print(gestao.insere_usuario("rodukao", "rodukao@gmail.com", "123456"))
-# print(gestao.insere_usuario("rodukao", "rodukao@gmail.com", "123456"))
-# print(gestao.lista_usuarios())
-# print(gestao.deleta_usuario("rodukao"))
-# print(gestao.lista_usuarios())
-print(gestao.valida_usuario("rodukao", "123456"))
