@@ -36,22 +36,25 @@ class Menu:
         if opcao == "1":
             os.system("cls")
             print("## CADASTRO ##")
-            login = input("login: ")
+            nome = input("nome: ")
+            usuario = input("usuário: ")
             email = input("email: ")
             senha = input("senha: ")
             resposta = self.gestao_usuarios.insere_usuario(
-                login, email, senha)
+                nome, usuario, email, senha)
             print(resposta)
 
         # 2 - Opção de login
         elif opcao == "2":
             os.system("cls")
             print("## LOGIN ##")
-            login = input("login: ")
+            login = input("usuario: ")
             senha = input("senha: ")
             if self.gestao_usuarios.valida_usuario(login, senha):
                 os.system("cls")
                 print("Login efetuado com sucesso!")
+            else:
+                print("Login ou senha inválidos. Tente novamente.")
 
         # 3 - Opção de saída
         elif opcao == "3":
@@ -66,8 +69,8 @@ class Menu:
 
     def menu_logado(self):
         print(
-            f"## Bem vindo, {self.gestao_usuarios.usuario_logado['login']}! ##")
-        print("1 - Gritar AAAAAAAAAAA \n2 - Deletar conta \n3 - Desligar \n4 - Sair")
+            f"## Bem vindo, {self.gestao_usuarios.usuario_logado[2]}! ##")
+        print("1 - Gritar AAAAAAAAAAA \n2 - Deletar conta \n3 - Deslogar \n4 - Sair")
         opcao = input("Digite sua opção: ")
 
         # Gritando
@@ -75,7 +78,7 @@ class Menu:
             os.system("cls")
             print("AAAAAAAAAAA")
 
-        # Deslogando
+        # Deletando conta
         elif opcao == "2":
             os.system("cls")
             print("Essa opção deletará sua conta. Essa ação é irreversível. Continuar?")
@@ -83,8 +86,10 @@ class Menu:
             opcao = input("Digite sua opção: ")
 
             if opcao == "1":
-                self.gestao_usuarios.deleta_usuario(
-                    self.gestao_usuarios.usuario_logado['login'])
+                resposta_delete = self.gestao_usuarios.deleta_usuario(
+                    self.gestao_usuarios.usuario_logado[0])
+                os.system("cls")
+                print(resposta_delete)
                 self.gestao_usuarios.desloga_usuario()
 
             elif opcao == "2":
