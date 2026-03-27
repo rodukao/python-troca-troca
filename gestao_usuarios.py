@@ -27,10 +27,7 @@ class Usuarios:
     def __init__(self):
         self.conexao = sqlite3.connect("db.db")
         self.cria_tabelas_banco()
-        if self.checa_token():
-            self.usuario_logado = self.checa_token()
-        else:
-            self.usuario_logado = None
+        self.usuario_logado = None
 
     def cria_tabelas_banco(self):
         """
@@ -90,7 +87,7 @@ class Usuarios:
             if bcrypt.checkpw(senha.encode('utf-8'), senha_criptografada):
                 self.usuario_logado = usuario
                 self.cria_token(login)
-                return f"Login efetuado com sucesso!: {usuario}"
+                return f"{usuario}"
             else:
                 return None
         else:
@@ -106,18 +103,14 @@ class Usuarios:
         cursor.execute(
             "INSERT INTO sessoes (token, nome_usuario, createdAt) VALUES (?, ?, ?)", parametros)
         self.conexao.commit()
-        with open("sessoes.txt", "w", encoding="utf-8") as file:
-            file.write(token)
+        return token
 
-    def checa_token(self):
+    def checa_token(self, token_dispositivo):
         """
         Checa tanto no banco como no dispositivo se o token existe e faz a comparação entre eles
         Se os tokens forem iguais ele busca o usuário e retorna para a classe
         """
-        try:
-            with open("sessoes.txt", "r") as file:
-                token_dispositivo = file.read()
-        except Exception as e:
+        if not token_dispositivo:
             return False
 
         cursor = self.conexao.cursor()
@@ -130,7 +123,7 @@ class Usuarios:
                 return usuario
             else:
                 return False
-        except Exception as e:
+        except:
             return False
 
     def checa_usuario_login(self):
@@ -140,7 +133,6 @@ class Usuarios:
         """
         Salvamos a variável usuario logado como None para indicar que o usuário foi desconectado
         """
-        os.remove("sessoes.txt")
         self.usuario_logado = None
 
     def insere_usuario(self, nome, usuario, email, senha):
@@ -160,6 +152,8 @@ class Usuarios:
                 cursor.execute(
                     """INSERT INTO usuarios (nome, usuario, email, senha, createdAt) VALUES (?, ?, ?, ?, ?)""", parametros)
                 return f"Usuário {nome} inserido com sucesso!"
+            except sqlite3.IntegrityError:
+                return f"Erro: Usuário ou email já utilizado."
             except Exception as e:
                 return f"Erro ao inserir usuário: {e}"
 
