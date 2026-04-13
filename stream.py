@@ -14,6 +14,7 @@ cookie_manager = stx.CookieManager()
 
 if "usuario_logado" not in st.session_state:
     st.session_state.usuario_logado = None
+    st.session_state.pagina = "login"
 
 if "fazendo_logout" not in st.session_state:
     st.session_state.fazendo_logout = False
@@ -36,16 +37,44 @@ if st.session_state.usuario_logado:
         st.session_state.fazendo_logout = False
         st.rerun()
 else:
-    with st.form("login"):
-        username = st.text_input("Usuário")
-        senha = st.text_input("Senha", type="password")
-        if st.form_submit_button("Entrar"):
-            usuario = gestao.valida_usuario(username, senha)
-            if usuario:
-                token = gestao.cria_token(username)
-                cookie_manager.set("session_token", token, max_age=86400)
-                st.session_state.usuario_logado = usuario
-                time.sleep(0.3)
+    if st.session_state.pagina == "cadastrar":
+        with st.form("cadastro"):
+            nome = st.text_input("Nome")
+            usuario = st.text_input("Usuário")
+            email = st.text_input("Email")
+            senha = st.text_input("Senha", type="password")
+
+            if st.form_submit_button("Cadastrar"):
+                resposta = gestao.insere_usuario(nome, usuario, email, senha)
+                if "Erro" not in resposta:
+                    st.success(resposta)
+                else:
+                    st.error(resposta)
+
+            st.text("Já tem uma conta?")
+            if st.form_submit_button("Login"):
+                st.session_state.pagina = "login"
                 st.rerun()
-            else:
-                st.error("Usuário ou senha inválidos.")
+    else:
+        with st.form("login"):
+            username = st.text_input("Usuário")
+            senha = st.text_input("Senha", type="password")
+
+            if st.form_submit_button("Entrar"):
+                usuario = gestao.valida_usuario(username, senha)
+                if usuario:
+                    dados_usuario = usuario.split(",")
+                    token = gestao.cria_token(
+                        dados_usuario[3].replace("'", "").strip())
+                    cookie_manager.set(
+                        "session_token", token, max_age=86400)
+                    st.session_state.usuario_logado = usuario
+                    time.sleep(0.3)
+                    st.rerun()
+                else:
+                    st.error("Usuário ou senha inválidos.")
+
+            st.text("Ainda não tem uma conta?")
+            if st.form_submit_button("Cadastrar"):
+                st.session_state.pagina = "cadastrar"
+                st.rerun()
