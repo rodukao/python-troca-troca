@@ -19,7 +19,6 @@ CONCLUÍDO - Registrar usuários
 
 from datetime import datetime
 import bcrypt
-import sqlite3
 import secrets
 import os
 import psycopg2
@@ -127,10 +126,12 @@ class Usuarios:
         cursor = self.conexao.cursor()
         try:
             token_banco = cursor.execute(
-                "SELECT token, nome_usuario FROM sessoes WHERE token = (%s)", (token_dispositivo,)).fetchone()
+                "SELECT token, nome_usuario FROM sessoes WHERE token = (%s)", (token_dispositivo,))
 
-            if token_dispositivo == token_banco[0]:
-                usuario = self.busca_usuario(token_banco[1])
+            token_retornado = token_banco.fetchone()
+
+            if token_dispositivo == token_retornado[0]:
+                usuario = self.busca_usuario(token_retornado[1])
                 return usuario
             else:
                 return False
@@ -163,7 +164,7 @@ class Usuarios:
                 cursor.execute(
                     "INSERT INTO usuarios (nome, usuario, email, senha, createdAt) VALUES (%s, %s, %s, %s, %s)", parametros)
                 return f"Usuário {nome} inserido com sucesso!"
-            except sqlite3.IntegrityError:
+            except psycopg2.IntegrityError:
                 return f"Erro: Usuário ou email já utilizado."
             except Exception as e:
                 return f"Erro ao inserir usuário: {e}"
